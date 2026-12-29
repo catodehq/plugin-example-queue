@@ -1,6 +1,6 @@
 const element = (id) => document.getElementById(id);
 
-// The page of a layer receives a message when it has loaded and after every change.
+// The page of a layer can read the state. It receives a message when it has loaded and after every change.
 // `state` contains the slices that the plugin lists in `slices`.
 window.addEventListener(
   'message',

@@ -1,10 +1,13 @@
 /**
- * The layer `queue:banner`, which is shown on top of everything else for a few seconds.
+ * The layer `queue:banner`, which announces each new number for a few seconds.
+ *
+ * Layers extend the renderer itself, like the lock screen and the notifications of catode. The banner is a layer
+ * and not a channel, because it must appear on every display, regardless of the content that users have chosen.
  *
  * A layer is visible as long as the plugin provides it. Whether that is the case is stored in a slice of its
  * own. This way, every reason to show or hide the banner is an event, and a single function updates the layer.
  *
- * To show both ways, the page of the banner reads the slices directly, while the board uses `env`.
+ * As a part of the renderer, the page of a layer can read the state. It gets the slices `queue` and `desks`.
  */
 
 import {

@@ -1,8 +1,11 @@
 /**
  * The channel `queue:board`, a page that fills an area of the display.
  *
- * The page gets its data from `env`. If only `env` changes, Catode doesn't reload the page but passes the
- * new values to it, so the number can change without flickering.
+ * Channels are content: users choose where they are displayed, and most of them are ordinary websites.
+ * They can't read the state, so the page gets everything it shows from `env`.
+ *
+ * If only `env` changes, Catode doesn't reload the page but passes the new values to it, so the number can
+ * change without flickering.
  */
 
 import type { PluginContext } from '@catode/catode';
