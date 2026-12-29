@@ -1,0 +1,187 @@
+import {
+  cmd,
+  createReducer,
+  resolveDelayMs,
+  withOptionalDelay,
+  z,
+} from '@catode/catode';
+import type {
+  DeepReadonly,
+  PluginContext,
+} from '@catode/catode';
+import { requireOpenDesk } from './desks';
+import {
+  callSchema,
+  deskNameSchema,
+} from './schemas';
+import type {
+  CallView,
+  DesksState,
+  QueueConfig,
+  QueueState,
+} from './types';
+
+const MAX_CALLS = 20;
+
+const RESET_TIMER = 'queue:reset';
+
+/** The newest calls, with the title of each desk instead of its name. */
+export function recentCalls(
+  queue: DeepReadonly<QueueState>,
+  desks: DeepReadonly<DesksState>,
+  count: number,
+): CallView[] {
+  return queue.calls.slice(
+    0,
+    count,
+  ).map(({
+    number,
+    desk,
+  }) => ({
+    number,
+    ...(desk !== undefined && { desk: desks[desk]?.title ?? desk }),
+  }));
+}
+
+/** The number after `current`. After the last number, the queue starts again with the first one. */
+export function nextNumber(
+  current: number | undefined,
+  {
+    first,
+    last,
+  }: QueueConfig,
+): number {
+  return current === undefined || current < first || current >= last ? first : current + 1;
+}
+
+export function registerQueue(context: PluginContext<QueueConfig>): void {
+  const queue = context.store.register<QueueState>({
+    name: 'queue',
+    initialState: { calls: [] },
+    persistent: true,
+    stateSchema: z.object({ calls: z.array(callSchema) }),
+    reducer: createReducer<QueueState>({
+      'queue:called': (
+        state,
+        call,
+      ) => {
+        state.calls.unshift(call);
+        state.calls.splice(MAX_CALLS);
+      },
+      'queue:cleared': (state) => {
+        state.calls = [];
+      },
+    }),
+  });
+
+  const currentNumber = (): number | undefined => queue.get().calls[0]?.number;
+
+  const call = (
+    number: number,
+    desk: string | undefined,
+  ): void => {
+    if (desk !== undefined) {
+      requireOpenDesk(
+        context,
+        desk,
+      );
+    }
+    context.bus.emit(
+      'queue:called',
+      {
+        number,
+        desk,
+        calledAt: Date.now(),
+      },
+    );
+  };
+
+  context.commands.register({
+    name: 'queue:next',
+    description: 'Call the next number. Set `desk` to call it to a desk. Returns `{ number }`.',
+    schema: z.object({ desk: deskNameSchema.optional() }),
+    handler: ({ desk }) => {
+      const number = nextNumber(
+        currentNumber(),
+        context.config,
+      );
+      call(
+        number,
+        desk,
+      );
+      return { number };
+    },
+  });
+
+  context.commands.register({
+    name: 'queue:set',
+    description: 'Call a specific number. The queue continues from there.',
+    schema: z.object({
+      number: z.number().int().positive(),
+      desk: deskNameSchema.optional(),
+    }),
+    handler: ({
+      number,
+      desk,
+    }) => call(
+      number,
+      desk,
+    ),
+  });
+
+  context.commands.register({
+    name: 'queue:reset',
+    description: 'Reset the queue. Set a `duration` (for example `2h`) or a time in `until` (for example `18:00`) to reset it later.',
+    requiredRole: 'admin',
+    schema: withOptionalDelay({}),
+    handler: ({
+      duration,
+      until,
+    }) => {
+      if (duration === undefined && until === undefined) {
+        context.scheduler.cancel(RESET_TIMER);
+        context.bus.emit(
+          'queue:cleared',
+          {},
+        );
+        return;
+      }
+      context.scheduler.scheduleOnce({
+        id: RESET_TIMER,
+        delayMs: resolveDelayMs({
+          duration,
+          until,
+        }),
+        command: cmd(
+          'queue:reset',
+          {},
+        ),
+        persistence: 'catchup', // A gateway that was off at closing time resets the queue when it starts.
+      });
+    },
+  });
+
+  context.queries.register({
+    name: 'queue:recent',
+    description: 'The numbers that were called last, with the newest first',
+    slices: [
+      'queue',
+      'desks',
+    ],
+    schema: z.object({ count: z.number().int().min(1).max(MAX_CALLS).default(5) }),
+    select: (
+      {
+        queue,
+        desks,
+      }: { queue: QueueState;
+        desks: DesksState; },
+      { count },
+    ) => recentCalls(
+      queue,
+      desks,
+      count,
+    ),
+  });
+
+  context.provideMethods({ currentNumber });
+}

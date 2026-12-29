@@ -1,0 +1,145 @@
+/* Sizes are in vmin: the same share of the display in landscape and in portrait. */
+
+:root {
+  --ground: #0d1b2e;
+  --surface: #14263f;
+  --line: #24395a;
+  --ink: #fff;
+  --muted: #9fb3cf;
+  --accent: #ffc53d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  display: grid;
+  grid-template-columns: 1fr 62vmin;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: system-ui, 'Noto Sans', 'Liberation Sans', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 4vmin;
+  text-align: center;
+}
+
+h1 {
+  color: var(--muted);
+  font-size: 7vmin;
+  font-weight: 600;
+}
+
+#number {
+  font-size: 40vmin;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+#desk {
+  min-height: 1.2em;
+  color: var(--accent);
+  font-size: 11vmin;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.called {
+  animation: called 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  padding: 6vmin 5vmin;
+  background: var(--surface);
+  border-left: 0.3vmin solid var(--line);
+}
+
+h2 {
+  margin-bottom: 2vmin;
+  color: var(--muted);
+  font-size: 4vmin;
+  font-weight: 600;
+}
+
+ol {
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3vmin;
+  padding: 2.4vmin 0;
+  border-top: 0.2vmin solid var(--line);
+  font-size: 8vmin;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+li span:last-child {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 4.5vmin;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Portrait: the list is below the number. */
+@media (max-aspect-ratio: 4/5) {
+  body {
+    grid-template-columns: none;
+    grid-template-rows: 1fr auto;
+  }
+
+  aside {
+    border-top: 0.3vmin solid var(--line);
+    border-left: none;
+  }
+}
+
+/* Almost square, for example in an area of a layout: only the number fits. */
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) {
+  body {
+    grid-template-columns: none;
+  }
+
+  aside {
+    display: none;
+  }
+}
+
+@keyframes called {
+  from {
+    color: var(--accent);
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  40% {
+    color: var(--accent);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .called {
+    animation: none;
+  }
+}

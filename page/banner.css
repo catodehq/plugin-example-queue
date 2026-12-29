@@ -1,0 +1,56 @@
+/* The page only covers the area of the layer, so 100vh is the height of the layer. */
+
+body {
+  margin: 0;
+  background: transparent;
+  font-family: system-ui, 'Noto Sans', 'Liberation Sans', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+#banner {
+  position: fixed;
+  inset: 8vh 2vw 14vh;
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  padding: 0 4vw;
+  border-radius: 14vh;
+  background: #ffc53d;
+  color: #1c1400;
+  box-shadow: 0 3vh 9vh rgb(0 0 0 / 0.4);
+  font-size: 24vh;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: rise 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#banner[hidden] {
+  display: none;
+}
+
+#number {
+  font-size: 58vh;
+  font-weight: 800;
+  line-height: 1;
+}
+
+#desk {
+  overflow: hidden;
+  margin-left: auto;
+  font-size: 32vh;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #banner {
+    animation: none;
+  }
+}

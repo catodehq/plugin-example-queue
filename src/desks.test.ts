@@ -1,0 +1,132 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import { cmd } from '@catode/catode';
+import { startGateway } from './startGateway';
+import type { TestGateway } from './startGateway';
+import type { DesksState } from './types';
+
+describe(
+  'desks',
+  () => {
+    let gateway: TestGateway;
+
+    const desks = () => gateway.store.slice<DesksState>('desks').get();
+
+    beforeEach(async () => {
+      gateway = await startGateway();
+      await gateway.commands.execute(cmd(
+        'queue:create-desk',
+        {
+          name: 'desk-1',
+          title: 'Desk 1',
+        },
+      ));
+    });
+
+    afterEach(() => gateway.stop());
+
+    it(
+      'creates an open desk by default',
+      () => {
+        expect(desks()).toEqual({
+          'desk-1': {
+            name: 'desk-1',
+            title: 'Desk 1',
+            open: true,
+          },
+        });
+      },
+    );
+
+    it(
+      'rejects a second desk with the same name',
+      async () => {
+        await expect(gateway.commands.execute(cmd(
+          'queue:create-desk',
+          {
+            name: 'desk-1',
+            title: 'Other',
+          },
+        )))
+          .rejects.toMatchObject({ name: 'DeskAlreadyExistsError' });
+      },
+    );
+
+    it(
+      'updates only the specified fields',
+      async () => {
+        await gateway.commands.execute(cmd(
+          'queue:update-desk',
+          {
+            name: 'desk-1',
+            patch: { open: false },
+          },
+        ));
+        expect(desks()['desk-1']).toEqual({
+          name: 'desk-1',
+          title: 'Desk 1',
+          open: false,
+        });
+      },
+    );
+
+    it(
+      'deletes a desk',
+      async () => {
+        await gateway.commands.execute(cmd(
+          'queue:delete-desk',
+          { name: 'desk-1' },
+        ));
+        expect(desks()).toEqual({});
+      },
+    );
+
+    it(
+      'calls the next number to a desk',
+      async () => {
+        expect(await gateway.commands.execute(cmd(
+          'queue:call-desk',
+          { name: 'desk-1' },
+        ))).toEqual({ number: 1 });
+        expect(gateway.queries.read(
+          'queue:recent',
+          {},
+        )).toEqual([
+          {
+            number: 1,
+            desk: 'Desk 1',
+          },
+        ]);
+      },
+    );
+
+    it(
+      'does not call numbers to a desk that is closed or does not exist',
+      async () => {
+        await gateway.commands.execute(cmd(
+          'queue:update-desk',
+          {
+            name: 'desk-1',
+            patch: { open: false },
+          },
+        ));
+        await expect(gateway.commands.execute(cmd(
+          'queue:call-desk',
+          { name: 'desk-1' },
+        )))
+          .rejects.toMatchObject({ name: 'DeskForbiddenError' });
+        await expect(gateway.commands.execute(cmd(
+          'queue:next',
+          { desk: 'desk-2' },
+        )))
+          .rejects.toMatchObject({ name: 'DeskNotFoundError' });
+        expect(gateway.methods.queue.currentNumber()).toBeUndefined();
+      },
+    );
+  },
+);
