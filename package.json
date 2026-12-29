@@ -28,7 +28,7 @@
     "test": "vitest run",
     "lint": "eslint .",
     "format": "eslint . --fix",
-    "prepublishOnly": "npm run build"
+    "prepack": "npm run build"
   },
   "peerDependencies": {
     "@catode/catode": "~0.6.0"

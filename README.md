@@ -31,7 +31,7 @@ npx catode command outputs:display '{"output":"main","channel":"queue:board"}'
 npx catode desks call desk-1
 ```
 
-To use the plugin in an existing installation, build it as above, run `catode plugins install .` in this directory and restart the gateway.
+To use the plugin in an existing installation, run `catode plugins install .` in this directory after `npm install`, and restart the gateway. This also builds the plugin.
 
 ## Usage
 
