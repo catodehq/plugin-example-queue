@@ -115,11 +115,11 @@ export function startBanner(
   };
 
   // Subscribe to the state instead of the event `queue:called`: event handlers run before the state is updated.
-  context.onCleanup(banner.subscribe(
+  const unsubscribeBanner = banner.subscribe(
     (state) => state.visible,
     provideBanner,
-  ));
-  context.onCleanup(queue.subscribe(
+  );
+  const unsubscribeQueue = queue.subscribe(
     // Every call is a new object, so this also runs if the same number is called twice.
     (state) => state.calls[0],
     // There is no call after a reset.
@@ -128,5 +128,9 @@ export function startBanner(
         announce();
       }
     },
-  ));
+  );
+
+  // End the subscriptions when the plugin stops.
+  context.onCleanup(unsubscribeBanner);
+  context.onCleanup(unsubscribeQueue);
 }

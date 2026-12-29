@@ -59,19 +59,23 @@ export function startBoard(
     );
   };
 
-  // Provide the channel once at the start, and then after every change.
-  // `onCleanup` ends the subscriptions when the plugin stops.
+  // Provide the channel now, and again after every change.
   provideBoard();
-  context.onCleanup(queue.subscribe(
+  const unsubscribeQueue = queue.subscribe(
     (state) => state.calls,
     provideBoard,
-  ));
-  context.onCleanup(desks.subscribe(
+  );
+  const unsubscribeDesks = desks.subscribe(
     (state) => state,
     provideBoard,
-  ));
-  context.onCleanup(settings.subscribe(
+  );
+  const unsubscribeSettings = settings.subscribe(
     (values) => values,
     provideBoard,
-  ));
+  );
+
+  // End the subscriptions when the plugin stops.
+  context.onCleanup(unsubscribeQueue);
+  context.onCleanup(unsubscribeDesks);
+  context.onCleanup(unsubscribeSettings);
 }
