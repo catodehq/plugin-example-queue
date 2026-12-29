@@ -13,6 +13,7 @@ import type { TestGateway } from './startGateway';
 let gateway: TestGateway;
 
 beforeEach(async () => {
+  // The banner disappears after 10 seconds. With fake timers, the tests don't have to wait.
   vi.useFakeTimers({
     toFake: [
       'setTimeout',

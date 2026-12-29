@@ -1,7 +1,11 @@
 import { gatewayClient } from '@catode/catode';
 import type { Tool } from '@catode/catode';
 
-/** `catode queue-next`. It runs in its own process and sends the command to the gateway. */
+/**
+ * `catode queue-next`, a shorter form of `catode command queue:next`.
+ *
+ * It runs in its own process, not in the gateway. It has no access to the state and uses the REST API instead.
+ */
 export const queueNextTool: Tool = {
   name: 'queue-next',
   description: 'Call the next number. Requires a running gateway.',
@@ -16,6 +20,7 @@ export const queueNextTool: Tool = {
     argv,
     ctx,
   ) {
+    // Takes the address from the configuration, and the token from the environment variable `CATODE_TOKEN`.
     const gateway = await gatewayClient(ctx.argv);
     const desk = argv['desk'];
     const response = await gateway.request(
@@ -30,6 +35,7 @@ export const queueNextTool: Tool = {
       return 1;
     }
     const { result } = response.data as { result: { number: number } };
+    // Only the number, so that scripts can use the output. The return value is the exit code.
     process.stdout.write(`${String(result.number)}\n`);
     return 0;
   },

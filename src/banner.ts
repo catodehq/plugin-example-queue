@@ -1,3 +1,12 @@
+/**
+ * The layer `queue:banner`, which is shown on top of everything else for a few seconds.
+ *
+ * A layer is visible as long as the plugin provides it. Whether that is the case is stored in a slice of its
+ * own. This way, every reason to show or hide the banner is an event, and a single function updates the layer.
+ *
+ * To show both ways, the page of the banner reads the slices directly, while the board uses `env`.
+ */
+
 import {
   cmd,
   createReducer,
@@ -64,6 +73,7 @@ export function startBanner(
             {
               name: 'banner',
               page: 'banner.html',
+              // In percent of the display. The banner covers the bottom of it.
               y: 78,
               height: 22,
               env: { title: settings.get().title },
@@ -89,6 +99,8 @@ export function startBanner(
       'queue:banner-shown',
       {},
     );
+    // If the next number is called while the banner is visible, this restarts the timer.
+    // The timer isn't saved, because the banner isn't either.
     context.scheduler.scheduleOnce({
       id: HIDE_TIMER,
       delayMs: durationMs(bannerDuration) ?? 0,
@@ -99,12 +111,15 @@ export function startBanner(
     });
   };
 
+  // Subscribe to the state instead of the event `queue:called`: event handlers run before the state is updated.
   context.onCleanup(banner.subscribe(
     (state) => state.visible,
     provideBanner,
   ));
   context.onCleanup(queue.subscribe(
+    // Every call is a new object, so this also runs if the same number is called twice.
     (state) => state.calls[0],
+    // There is no call after a reset.
     (call) => {
       if (call !== undefined) {
         announce();

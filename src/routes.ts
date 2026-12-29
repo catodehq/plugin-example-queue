@@ -5,7 +5,11 @@ import type {
 } from '@catode/catode';
 import type { QueueState } from './types';
 
-/** Routes under `/api/v1/queue` for devices that cannot send or read JSON. */
+/**
+ * Routes under `/api/v1/queue` for devices that cannot send or read JSON.
+ *
+ * Most plugins don't need routes: every command and every resource is already available in the REST API.
+ */
 export function queueRoutes(
   app: HttpServer,
   context: PluginContext,
@@ -26,6 +30,7 @@ export function queueRoutes(
   // A POST request without a body, for example from a button at the counter.
   app.post(
     '/next',
+    // The request needs the role that this command requires. Without this, `operator` is enough for every POST request.
     { config: { command: 'queue:next' } },
     async () => context.commands.execute(cmd(
       'queue:next',

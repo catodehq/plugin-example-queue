@@ -1,3 +1,12 @@
+/**
+ * All schemas of the plugin. Catode checks the input with them, and generates the forms in the web UI
+ * from them. This is why the fields have a `title` and a `description`.
+ *
+ * Configuration or settings? The range of the numbers depends on the ticket dispenser and is set once by
+ * the administrator, so it is in the configuration file. The texts and the banner are a matter of taste,
+ * so they are settings, which can be changed in the web UI at any time.
+ */
+
 import {
   intervalSchema,
   nameSchema,
@@ -37,6 +46,7 @@ export const settingsSchema = z.object({
   }),
 });
 
+// The name identifies a desk in URLs and commands. `nameSchema` only allows characters that are safe there.
 export const deskNameSchema = nameSchema('desk name');
 
 export const deskSchema = z.object({
@@ -55,11 +65,13 @@ export const deskSchema = z.object({
   }),
 });
 
+// The fields of a desk that can be updated: all of them are optional, and the name is missing.
 export const deskPatchSchema = patchSchema(
   deskSchema,
   'name',
 );
 
+// Checks the calls in the saved state when the gateway starts.
 export const callSchema = z.object({
   number: z.number().int().positive(),
   desk: deskNameSchema.optional(),

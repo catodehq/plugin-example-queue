@@ -54,6 +54,8 @@ The range of the numbers is in the [configuration file](https://catode.cloudflar
 
 ## Where to find what
 
+The comments in the code explain how the parts work together and why they are written this way. Start with `src/queuePlugin.ts`.
+
 | File | Content | Documentation |
 |---|---|---|
 | [`src/queuePlugin.ts`](src/queuePlugin.ts) | The plugin object, which puts the parts together | [Plugin structure](https://catode.cloudflare3438.workers.dev/plugin-development/plugin-structure/) |

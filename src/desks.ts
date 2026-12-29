@@ -1,3 +1,8 @@
+/**
+ * A collection of objects that users can manage. The pattern is always the same: a slice with the objects,
+ * commands to create, update and delete them, and a resource that makes both available to clients.
+ */
+
 import {
   applyPatch,
   cmd,
@@ -41,6 +46,8 @@ export const desksResource: ResourceDescriptor = {
   },
 };
 
+// The end of the error name sets the status of the REST API: `NotFound` is 404, `Forbidden` is 403
+// and `AlreadyExists` is 409.
 function requireDesk(
   context: PluginContext,
   name: string,
@@ -82,6 +89,7 @@ export function registerDesks(context: PluginContext): void {
       deskSchema,
     ),
     reducer: createReducer<DesksState>({
+      // One event for new and changed desks, because the result is the same: the desk is stored.
       'queue:desk-saved': (
         state,
         desk,
@@ -127,6 +135,7 @@ export function registerDesks(context: PluginContext): void {
       name,
       patch,
     }) => {
+      // `applyPatch` removes fields that are set to `null`. Parsing the result adds the default values again.
       const desk = deskSchema.parse(applyPatch(
         requireDesk(
           context,
@@ -158,6 +167,8 @@ export function registerDesks(context: PluginContext): void {
   });
 
   context.commands.register({
+    // An action of the resource gets the name of the desk as `name`, but `queue:next` expects it as `desk`.
+    // This command translates between the two.
     name: 'queue:call-desk',
     description: 'Call the next number to this desk',
     schema: z.object({ name: deskNameSchema }),

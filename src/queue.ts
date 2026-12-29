@@ -1,3 +1,5 @@
+/** The core of the plugin: the state of the queue, and the commands that change it. */
+
 import {
   cmd,
   createReducer,
@@ -21,8 +23,10 @@ import type {
   QueueState,
 } from './types';
 
+// The state is saved to disk and sent to the displays, so it must not grow forever.
 const MAX_CALLS = 20;
 
+// Timers are identified by this name. Scheduling a timer again replaces the previous one.
 const RESET_TIMER = 'queue:reset';
 
 /** The newest calls, with the title of each desk instead of its name. */
@@ -60,6 +64,8 @@ export function registerQueue(context: PluginContext<QueueConfig>): void {
     initialState: { calls: [] },
     persistent: true,
     stateSchema: z.object({ calls: z.array(callSchema) }),
+    // The state is only changed here, in response to events. Reducers can change `state` directly,
+    // because `createReducer` turns the changes into a new object.
     reducer: createReducer<QueueState>({
       'queue:called': (
         state,
@@ -76,6 +82,8 @@ export function registerQueue(context: PluginContext<QueueConfig>): void {
 
   const currentNumber = (): number | undefined => queue.get().calls[0]?.number;
 
+  // Commands check the input and emit an event that says what has happened. They don't change the state.
+  // The state is already updated when `emit` returns.
   const call = (
     number: number,
     desk: string | undefined,
@@ -132,7 +140,9 @@ export function registerQueue(context: PluginContext<QueueConfig>): void {
   context.commands.register({
     name: 'queue:reset',
     description: 'Reset the queue. Set a `duration` (for example `2h`) or a time in `until` (for example `18:00`) to reset it later.',
+    // All other commands use the default, `operator`.
     requiredRole: 'admin',
+    // Adds the arguments `duration` and `until`.
     schema: withOptionalDelay({}),
     handler: ({
       duration,
@@ -146,6 +156,8 @@ export function registerQueue(context: PluginContext<QueueConfig>): void {
         );
         return;
       }
+      // The timer runs this command again, without a delay. Timers run commands instead of functions,
+      // because a command can be saved and still be run after a restart.
       context.scheduler.scheduleOnce({
         id: RESET_TIMER,
         delayMs: resolveDelayMs({
@@ -161,6 +173,8 @@ export function registerQueue(context: PluginContext<QueueConfig>): void {
     },
   });
 
+  // A query combines slices into something that is easier to use, here calls with the titles of the desks.
+  // Clients that only need the numbers can read the slice itself.
   context.queries.register({
     name: 'queue:recent',
     description: 'The numbers that were called last, with the newest first',
@@ -183,5 +197,6 @@ export function registerQueue(context: PluginContext<QueueConfig>): void {
     ),
   });
 
+  // For other plugins: `context.methods.queue.currentNumber()`. This plugin doesn't use it itself.
   context.provideMethods({ currentNumber });
 }

@@ -17,7 +17,11 @@ export type TestGateway = TestHarness & {
   stop: () => Promise<void>;
 };
 
-/** For tests: starts the queue plugin and the plugins it depends on, without servers. */
+/**
+ * For tests: starts the queue plugin and the plugins it depends on, without servers.
+ *
+ * The tests run real commands and check the resulting state. No part of catode is mocked.
+ */
 export async function startGateway(config: Record<string, unknown> = {}): Promise<TestGateway> {
   const plugins = [
     ...defaultPlugins.filter(({ name }) => queuePlugin.dependencies?.includes(name)),
@@ -27,6 +31,7 @@ export async function startGateway(config: Record<string, unknown> = {}): Promis
     plugins,
     configRaw: { queue: config },
   });
+  // The harness contains the store, the bus and so on. The manager runs `onRegister` and `onStart` of the plugins.
   const manager = new PluginManager(harness.managerContext);
   for (const plugin of plugins) {
     manager.register(plugin);

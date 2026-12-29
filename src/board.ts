@@ -1,3 +1,10 @@
+/**
+ * The channel `queue:board`, a page that fills an area of the display.
+ *
+ * The page gets its data from `env`. If only `env` changes, Catode doesn't reload the page but passes the
+ * new values to it, so the number can change without flickering.
+ */
+
 import type { PluginContext } from '@catode/catode';
 import { recentCalls } from './queue';
 import type {
@@ -40,6 +47,7 @@ export function startBoard(
           env: {
             title,
             recentTitle,
+            // `env` is sent as JSON, which has no `undefined`.
             current: current ?? null,
             previous,
           },
@@ -48,6 +56,8 @@ export function startBoard(
     );
   };
 
+  // Provide the channel once at the start, and then after every change.
+  // `onCleanup` ends the subscriptions when the plugin stops.
   provideBoard();
   context.onCleanup(queue.subscribe(
     (state) => state.calls,
