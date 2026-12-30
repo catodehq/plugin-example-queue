@@ -104,21 +104,31 @@ export function registerQueue(context: PluginContext<QueueConfig>): void {
     );
   };
 
+  const callNext = (desk: string | undefined): { number: number } => {
+    const number = nextNumber(
+      currentNumber(),
+      context.config,
+    );
+    call(
+      number,
+      desk,
+    );
+    return { number };
+  };
+
   context.commands.register({
     name: 'queue:next',
-    description: 'Call the next number. Set `desk` to call it to a desk. Returns `{ number }`.',
-    schema: z.object({ desk: deskNameSchema.optional() }),
-    handler: ({ desk }) => {
-      const number = nextNumber(
-        currentNumber(),
-        context.config,
-      );
-      call(
-        number,
-        desk,
-      );
-      return { number };
-    },
+    description: 'Call the next number. Returns `{ number }`.',
+    schema: z.object({}),
+    handler: () => callNext(undefined),
+  });
+
+  // The action `call` of the desks (desks.ts).
+  context.commands.register({
+    name: 'queue:call-desk',
+    description: 'Call the next number to this desk. Returns `{ number }`.',
+    schema: z.object({ name: deskNameSchema }),
+    handler: ({ name }) => callNext(name),
   });
 
   context.commands.register({

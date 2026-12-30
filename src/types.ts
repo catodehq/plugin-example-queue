@@ -63,7 +63,9 @@ declare module '@catode/catode' {
 declare module '@catode/catode/wire' {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- declaration merging requires interface
   interface CommandMap {
-    'queue:next': { args: { desk?: string | undefined };
+    'queue:next': { args: Record<string, never>;
+      result: { number: number }; };
+    'queue:call-desk': { args: { name: string };
       result: { number: number }; };
     'queue:set': { args: { number: number;
       desk?: string | undefined; }; };
@@ -74,8 +76,6 @@ declare module '@catode/catode/wire' {
     'queue:update-desk': { args: { name: string;
       patch: z.input<typeof deskPatchSchema>; }; };
     'queue:delete-desk': { args: { name: string } };
-    'queue:call-desk': { args: { name: string };
-      result: { number: number }; };
   }
 
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- declaration merging requires interface

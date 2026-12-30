@@ -2,7 +2,7 @@ import { gatewayClient } from '@catode/catode';
 import type { Tool } from '@catode/catode';
 
 /**
- * `catode queue-next`, a shorter form of `catode command queue:next`.
+ * `catode queue-next`, a shorter form of `catode command queue:next`. With `--desk`, it runs `queue:call-desk`.
  *
  * It runs in its own process, not in the gateway. It has no access to the state and uses the REST API instead.
  */
@@ -27,7 +27,9 @@ export const queueNextTool: Tool = {
       '/commands',
       {
         method: 'POST',
-        body: { 'queue:next': { desk } },
+        body: desk === undefined
+          ? { 'queue:next': {} }
+          : { 'queue:call-desk': { name: desk } },
       },
     );
     if (!response.ok) {

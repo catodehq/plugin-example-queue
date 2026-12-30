@@ -157,8 +157,8 @@ describe(
           {},
         ));
         await gateway.commands.execute(cmd(
-          'queue:next',
-          { desk: 'desk-1' },
+          'queue:call-desk',
+          { name: 'desk-1' },
         ));
         expect(gateway.queries.read(
           'queue:recent',

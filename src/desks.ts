@@ -5,7 +5,6 @@
 
 import {
   applyPatch,
-  cmd,
   createReducer,
   z,
 } from '@catode/catode';
@@ -36,6 +35,7 @@ export const desksResource: ResourceDescriptor = {
     update: 'queue:update-desk',
     delete: 'queue:delete-desk',
   },
+  // The command of an action gets the name of the desk as its only argument. This one is in queue.ts.
   actions: { call: 'queue:call-desk' },
   page: {
     label: 'Desks',
@@ -164,17 +164,5 @@ export function registerDesks(context: PluginContext): void {
         { name },
       );
     },
-  });
-
-  context.commands.register({
-    // An action of the resource gets the name of the desk as `name`, but `queue:next` expects it as `desk`.
-    // This command translates between the two.
-    name: 'queue:call-desk',
-    description: 'Call the next number to this desk',
-    schema: z.object({ name: deskNameSchema }),
-    handler: ({ name }) => context.commands.execute(cmd(
-      'queue:next',
-      { desk: name },
-    )),
   });
 }

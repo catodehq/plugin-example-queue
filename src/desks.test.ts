@@ -121,8 +121,8 @@ describe(
         )))
           .rejects.toMatchObject({ name: 'DeskForbiddenError' });
         await expect(gateway.commands.execute(cmd(
-          'queue:next',
-          { desk: 'desk-2' },
+          'queue:call-desk',
+          { name: 'desk-2' },
         )))
           .rejects.toMatchObject({ name: 'DeskNotFoundError' });
         expect(gateway.methods.queue.currentNumber()).toBeUndefined();
