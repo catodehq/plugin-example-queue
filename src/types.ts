@@ -3,17 +3,19 @@
  *
  * The `declare module` blocks tell TypeScript which events, commands, queries and methods this plugin adds.
  * With them, a wrong name or argument in `bus.emit`, `cmd` or `context.methods` is a type error,
- * also in other plugins that use this one.
+ * also in other plugins that use this one. The types of the desks come from `defineCollection` (desks.ts).
  */
 
 import type {
+  CollectionCommands,
+  CollectionEvents,
   SettingsHandle,
   z,
 } from '@catode/catode';
+import type { desks } from './desks';
 import type {
   callSchema,
   configSchema,
-  deskPatchSchema,
   deskSchema,
   settingsSchema,
 } from './schemas';
@@ -41,13 +43,11 @@ export type CallView = { number: number;
 // Used inside the gateway only.
 declare module '@catode/catode' {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- declaration merging requires interface
-  interface EventMap {
+  interface EventMap extends CollectionEvents<typeof desks> {
     'queue:called': Call;
     'queue:cleared': Record<string, never>;
     'queue:banner-shown': Record<string, never>;
     'queue:banner-hidden': Record<string, never>;
-    'queue:desk-saved': Desk;
-    'queue:desk-deleted': { name: string };
   }
 
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- declaration merging requires interface
@@ -62,7 +62,7 @@ declare module '@catode/catode' {
 // Used by the gateway, and also by clients and renderers.
 declare module '@catode/catode/wire' {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- declaration merging requires interface
-  interface CommandMap {
+  interface CommandMap extends CollectionCommands<typeof desks> {
     'queue:next': { args: Record<string, never>;
       result: { number: number }; };
     'queue:call-desk': { args: { name: string };
@@ -72,10 +72,6 @@ declare module '@catode/catode/wire' {
     'queue:reset': { args: { duration?: string | undefined;
       until?: string | undefined; }; };
     'queue:hide-banner': { args: Record<string, never> };
-    'queue:create-desk': { args: z.input<typeof deskSchema> };
-    'queue:update-desk': { args: { name: string;
-      patch: z.input<typeof deskPatchSchema>; }; };
-    'queue:delete-desk': { args: { name: string } };
   }
 
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- declaration merging requires interface

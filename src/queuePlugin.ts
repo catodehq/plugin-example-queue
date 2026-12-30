@@ -19,10 +19,7 @@ import {
   startBanner,
 } from './banner';
 import { startBoard } from './board';
-import {
-  desksResource,
-  registerDesks,
-} from './desks';
+import { desks } from './desks';
 import { registerQueue } from './queue';
 import { queueNextTool } from './queueNextTool';
 import { queueRoutes } from './routes';
@@ -59,7 +56,7 @@ export const queuePlugin: Plugin<QueueConfig> = {
     'desks',
   ],
   resources: [
-    desksResource,
+    desks.resource,
     // Makes the slice available as it is: `/api/v1/queue` and `catode queue`.
     {
       kind: 'singleton',
@@ -99,8 +96,10 @@ export const queuePlugin: Plugin<QueueConfig> = {
       PAGE_DIR,
     ));
     settings = context.settings.register(settingsSchema);
-    registerDesks(context);
-    registerQueue(context);
+    registerQueue(
+      context,
+      desks.register(context),
+    );
     registerBanner(context);
   },
 

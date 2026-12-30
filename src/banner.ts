@@ -24,7 +24,7 @@ import type {
   QueueState,
 } from './types';
 
-const HIDE_TIMER = 'queue:hide-banner';
+const HIDE_TIMER = 'hide-banner';
 
 export function registerBanner(context: PluginContext<QueueConfig>): void {
   const banner = context.store.register<BannerState>({

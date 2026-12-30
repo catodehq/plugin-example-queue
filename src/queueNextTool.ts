@@ -1,4 +1,7 @@
-import { gatewayClient } from '@catode/catode';
+import {
+  cmd,
+  gatewayClient,
+} from '@catode/catode';
 import type { Tool } from '@catode/catode';
 
 /**
@@ -23,22 +26,21 @@ export const queueNextTool: Tool = {
     // Takes the address from the configuration, and the token from the environment variable `CATODE_TOKEN`.
     const gateway = await gatewayClient(ctx.argv);
     const desk = argv['desk'];
-    const response = await gateway.request(
-      '/commands',
-      {
-        method: 'POST',
-        body: desk === undefined
-          ? { 'queue:next': {} }
-          : { 'queue:call-desk': { name: desk } },
-      },
-    );
+    const response = typeof desk === 'string'
+      ? await gateway.commands.execute(cmd(
+          'queue:call-desk',
+          { name: desk },
+        ))
+      : await gateway.commands.execute(cmd(
+          'queue:next',
+          {},
+        ));
     if (!response.ok) {
       process.stderr.write(`error: ${response.error}\n`);
       return 1;
     }
-    const { result } = response.data as { result: { number: number } };
     // Only the number, so that scripts can use the output. The return value is the exit code.
-    process.stdout.write(`${String(result.number)}\n`);
+    process.stdout.write(`${String(response.data.number)}\n`);
     return 0;
   },
 };

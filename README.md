@@ -12,6 +12,8 @@ The documentation explains how to [create a plugin](https://catode.cloudflare343
 
 ## Try it
 
+The plugin uses new parts of the plugin API. It needs the next release of catode and doesn't work with 0.6.1.
+
 You need Node.js 22 or later. If a catode gateway is already running on this computer, stop it with `catode gateway stop`, because both use the same ports.
 
 ```sh
@@ -64,10 +66,10 @@ The comments in the code explain how the parts work together and why they are wr
 | [`src/schemas.ts`](src/schemas.ts) | Configuration, settings and desks | [Configuration and settings](https://catode.cloudflare3438.workers.dev/plugin-development/configuration-and-settings/) |
 | [`src/board.ts`](src/board.ts), [`page/board.js`](page/board.js) | A channel, which is updated without reloading the page | [Provide channels](https://catode.cloudflare3438.workers.dev/plugin-development/provide-channels/) |
 | [`src/banner.ts`](src/banner.ts), [`page/banner.js`](page/banner.js) | A layer, which extends the renderer with an announcement | [Extend the renderer](https://catode.cloudflare3438.workers.dev/plugin-development/extend-the-renderer/) |
-| [`src/desks.ts`](src/desks.ts) | A resource with REST endpoints, a CLI command and a page in the web UI | [Resources](https://catode.cloudflare3438.workers.dev/plugin-development/api-cli-and-web-ui/#resources) |
+| [`src/desks.ts`](src/desks.ts) | A collection of objects with commands, REST endpoints, a CLI command and a page in the web UI | [Collections](https://catode.cloudflare3438.workers.dev/plugin-development/collections/) |
 | [`src/routes.ts`](src/routes.ts) | Additional routes of the REST API | [Routes](https://catode.cloudflare3438.workers.dev/plugin-development/api-cli-and-web-ui/#routes) |
 | [`src/queueNextTool.ts`](src/queueNextTool.ts) | The command `catode queue-next` | [CLI commands](https://catode.cloudflare3438.workers.dev/plugin-development/api-cli-and-web-ui/#cli-commands) |
-| [`src/startGateway.ts`](src/startGateway.ts), `src/*.test.ts` | Tests with the plugins that this plugin depends on | [Testing](https://catode.cloudflare3438.workers.dev/plugin-development/testing/) |
+| `src/*.test.ts` | Tests that run the plugin in a gateway | [Testing](https://catode.cloudflare3438.workers.dev/plugin-development/testing/) |
 
 ## Development
 

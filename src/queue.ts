@@ -10,14 +10,15 @@ import {
 import type {
   DeepReadonly,
   PluginContext,
+  RegisteredCollection,
 } from '@catode/catode';
-import { requireOpenDesk } from './desks';
 import {
   callSchema,
   deskNameSchema,
 } from './schemas';
 import type {
   CallView,
+  Desk,
   DesksState,
   QueueConfig,
   QueueState,
@@ -27,7 +28,8 @@ import type {
 const MAX_CALLS = 20;
 
 // Timers are identified by this name. Scheduling a timer again replaces the previous one.
-const RESET_TIMER = 'queue:reset';
+// Other plugins can use the same name, because the timers of each plugin are separate.
+const RESET_TIMER = 'reset';
 
 /** The newest calls, with the title of each desk instead of its name. */
 export function recentCalls(
@@ -58,7 +60,10 @@ export function nextNumber(
   return current === undefined || current < first || current >= last ? first : current + 1;
 }
 
-export function registerQueue(context: PluginContext<QueueConfig>): void {
+export function registerQueue(
+  context: PluginContext<QueueConfig>,
+  desks: RegisteredCollection<Desk>,
+): void {
   const queue = context.store.register<QueueState>({
     name: 'queue',
     initialState: { calls: [] },
@@ -88,11 +93,15 @@ export function registerQueue(context: PluginContext<QueueConfig>): void {
     number: number,
     desk: string | undefined,
   ): void => {
-    if (desk !== undefined) {
-      requireOpenDesk(
-        context,
-        desk,
-      );
+    // `require` returns the desk, or throws a `DeskNotFoundError`.
+    if (desk !== undefined && !desks.require(desk).open) {
+      // `kind` sets the status of the REST API, here 409.
+      throw context.createError({
+        kind: 'conflict',
+        name: 'DeskClosedError',
+        message: `Desk '${desk}' is closed`,
+        metadata: { name: desk },
+      });
     }
     context.bus.emit(
       'queue:called',

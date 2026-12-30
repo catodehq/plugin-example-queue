@@ -30,9 +30,8 @@ export function queueRoutes(
   // A POST request without a body, for example from a button at the counter.
   app.post(
     '/next',
-    // The request needs the role that this command requires. Without this, `operator` is enough for every POST request.
-    { config: { command: 'queue:next' } },
-    async () => context.commands.execute(cmd(
+    // `request.commands` checks that the client may run the command. `context.commands` doesn't check this.
+    async (request) => request.commands.execute(cmd(
       'queue:next',
       {},
     )),

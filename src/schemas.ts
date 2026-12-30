@@ -10,7 +10,6 @@
 import {
   intervalSchema,
   nameSchema,
-  patchSchema,
   z,
 } from '@catode/catode';
 
@@ -64,12 +63,6 @@ export const deskSchema = z.object({
     description: 'Whether numbers can be called to this desk',
   }),
 });
-
-// The fields of a desk that can be updated: all of them are optional, and the name is missing.
-export const deskPatchSchema = patchSchema(
-  deskSchema,
-  'name',
-);
 
 // Checks the calls in the saved state when the gateway starts.
 export const callSchema = z.object({

@@ -6,9 +6,10 @@ import {
   it,
 } from 'vitest';
 import { cmd } from '@catode/catode';
+import { startTestGateway } from '@catode/catode/testing';
+import type { TestGateway } from '@catode/catode/testing';
 import { nextNumber } from './queue';
-import { startGateway } from './startGateway';
-import type { TestGateway } from './startGateway';
+import { queuePlugin } from './queuePlugin';
 
 describe(
   'nextNumber',
@@ -70,9 +71,15 @@ describe(
     let gateway: TestGateway;
 
     beforeEach(async () => {
-      gateway = await startGateway({
-        first: 100,
-        last: 199,
+      // Starts the plugin and the built-in plugins that it depends on. Nothing of Catode is mocked.
+      gateway = await startTestGateway({
+        plugins: [queuePlugin],
+        config: {
+          queue: {
+            first: 100,
+            last: 199,
+          },
+        },
       });
     });
 
@@ -146,7 +153,7 @@ describe(
       'lists the recent calls with the title of the desk',
       async () => {
         await gateway.commands.execute(cmd(
-          'queue:create-desk',
+          'desks:create',
           {
             name: 'desk-1',
             title: 'Desk 1',

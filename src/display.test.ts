@@ -7,10 +7,19 @@ import {
   vi,
 } from 'vitest';
 import { cmd } from '@catode/catode';
-import { startGateway } from './startGateway';
-import type { TestGateway } from './startGateway';
+import { startTestGateway } from '@catode/catode/testing';
+import type { TestGateway } from '@catode/catode/testing';
+import type {
+  ChannelsState,
+  LayersState,
+} from '@catode/catode/wire';
+import { queuePlugin } from './queuePlugin';
 
 let gateway: TestGateway;
+
+const channel = (name: string) => gateway.store.slice<ChannelsState>('channels').get()[name];
+
+const layer = (name: string) => gateway.store.slice<LayersState>('layers').get()[name];
 
 beforeEach(async () => {
   // The banner disappears after 10 seconds. With fake timers, the tests don't have to wait.
@@ -21,7 +30,7 @@ beforeEach(async () => {
       'Date',
     ],
   });
-  gateway = await startGateway();
+  gateway = await startTestGateway({ plugins: [queuePlugin] });
 });
 
 afterEach(async () => {
@@ -40,7 +49,7 @@ describe(
     it(
       'is a channel, also before the first number is called',
       () => {
-        expect(gateway.channel('queue:board')).toMatchObject({
+        expect(channel('queue:board')).toMatchObject({
           url: 'content/queue/board.html',
           env: {
             title: 'Now serving',
@@ -62,7 +71,7 @@ describe(
           'queue:next',
           {},
         ));
-        expect(gateway.channel('queue:board')?.env).toMatchObject({
+        expect(channel('queue:board')?.env).toMatchObject({
           current: { number: 2 },
           previous: [{ number: 1 }],
         });
@@ -73,7 +82,7 @@ describe(
       'shows changes of a desk and of the settings',
       async () => {
         await gateway.commands.execute(cmd(
-          'queue:create-desk',
+          'desks:create',
           {
             name: 'desk-1',
             title: 'Desk 1',
@@ -84,14 +93,14 @@ describe(
           { name: 'desk-1' },
         ));
         await gateway.commands.execute(cmd(
-          'queue:update-desk',
+          'desks:update',
           {
             name: 'desk-1',
             patch: { title: 'Room 3' },
           },
         ));
         await changeSettings({ title: 'Your turn' });
-        expect(gateway.channel('queue:board')?.env).toMatchObject({
+        expect(channel('queue:board')?.env).toMatchObject({
           title: 'Your turn',
           current: {
             number: 1,
@@ -109,16 +118,16 @@ describe(
     it(
       'is shown when a number is called, and hidden after a while',
       async () => {
-        expect(gateway.layer('queue:banner')).toBeUndefined();
+        expect(layer('queue:banner')).toBeUndefined();
         await gateway.commands.execute(cmd(
           'queue:next',
           {},
         ));
-        expect(gateway.layer('queue:banner')).toMatchObject({ page: 'content/queue/banner.html' });
+        expect(layer('queue:banner')).toMatchObject({ page: 'content/queue/banner.html' });
         await vi.advanceTimersByTimeAsync(9_000);
-        expect(gateway.layer('queue:banner')).toBeDefined();
+        expect(layer('queue:banner')).toBeDefined();
         await vi.advanceTimersByTimeAsync(1_000);
-        expect(gateway.layer('queue:banner')).toBeUndefined();
+        expect(layer('queue:banner')).toBeUndefined();
       },
     );
 
@@ -135,7 +144,7 @@ describe(
           {},
         ));
         await vi.advanceTimersByTimeAsync(9_000);
-        expect(gateway.layer('queue:banner')).toBeDefined();
+        expect(layer('queue:banner')).toBeDefined();
       },
     );
 
@@ -150,7 +159,7 @@ describe(
           'queue:hide-banner',
           {},
         ));
-        expect(gateway.layer('queue:banner')).toBeUndefined();
+        expect(layer('queue:banner')).toBeUndefined();
       },
     );
 
@@ -165,7 +174,7 @@ describe(
           'queue:reset',
           {},
         ));
-        expect(gateway.layer('queue:banner')).toBeUndefined();
+        expect(layer('queue:banner')).toBeUndefined();
       },
     );
 
@@ -177,7 +186,7 @@ describe(
           'queue:next',
           {},
         ));
-        expect(gateway.layer('queue:banner')).toBeUndefined();
+        expect(layer('queue:banner')).toBeUndefined();
       },
     );
   },

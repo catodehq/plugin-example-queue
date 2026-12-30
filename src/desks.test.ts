@@ -6,8 +6,9 @@ import {
   it,
 } from 'vitest';
 import { cmd } from '@catode/catode';
-import { startGateway } from './startGateway';
-import type { TestGateway } from './startGateway';
+import { startTestGateway } from '@catode/catode/testing';
+import type { TestGateway } from '@catode/catode/testing';
+import { queuePlugin } from './queuePlugin';
 import type { DesksState } from './types';
 
 describe(
@@ -18,9 +19,9 @@ describe(
     const desks = () => gateway.store.slice<DesksState>('desks').get();
 
     beforeEach(async () => {
-      gateway = await startGateway();
+      gateway = await startTestGateway({ plugins: [queuePlugin] });
       await gateway.commands.execute(cmd(
-        'queue:create-desk',
+        'desks:create',
         {
           name: 'desk-1',
           title: 'Desk 1',
@@ -47,7 +48,7 @@ describe(
       'rejects a second desk with the same name',
       async () => {
         await expect(gateway.commands.execute(cmd(
-          'queue:create-desk',
+          'desks:create',
           {
             name: 'desk-1',
             title: 'Other',
@@ -61,7 +62,7 @@ describe(
       'updates only the specified fields',
       async () => {
         await gateway.commands.execute(cmd(
-          'queue:update-desk',
+          'desks:update',
           {
             name: 'desk-1',
             patch: { open: false },
@@ -79,7 +80,7 @@ describe(
       'deletes a desk',
       async () => {
         await gateway.commands.execute(cmd(
-          'queue:delete-desk',
+          'desks:delete',
           { name: 'desk-1' },
         ));
         expect(desks()).toEqual({});
@@ -109,7 +110,7 @@ describe(
       'does not call numbers to a desk that is closed or does not exist',
       async () => {
         await gateway.commands.execute(cmd(
-          'queue:update-desk',
+          'desks:update',
           {
             name: 'desk-1',
             patch: { open: false },
@@ -119,7 +120,7 @@ describe(
           'queue:call-desk',
           { name: 'desk-1' },
         )))
-          .rejects.toMatchObject({ name: 'DeskForbiddenError' });
+          .rejects.toMatchObject({ name: 'DeskClosedError' });
         await expect(gateway.commands.execute(cmd(
           'queue:call-desk',
           { name: 'desk-2' },
