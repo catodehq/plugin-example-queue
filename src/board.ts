@@ -2,9 +2,9 @@
  * The channel `queue:board`, a page that fills an area of the display.
  *
  * Channels are content: users choose where they are displayed, and most of them are ordinary websites.
- * They can't read the state, so the page gets everything it shows from `env`.
+ * They can't read the state, so the page gets everything it shows from `variables`.
  *
- * If only `env` changes, Catode doesn't reload the page but passes the new values to it, so the number can
+ * If only the `variables` change, Catode doesn't reload the page but passes the new values to it, so the number can
  * change without flickering.
  */
 
@@ -47,10 +47,10 @@ export function startBoard(
           name: 'board',
           description: 'Current number and previous numbers',
           url: 'board.html',
-          env: {
+          variables: {
             title,
             recentTitle,
-            // `env` is sent as JSON, which has no `undefined`.
+            // `variables` are sent as JSON, which has no `undefined`.
             current: current ?? null,
             previous,
           },

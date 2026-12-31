@@ -9,14 +9,14 @@ window.addEventListener(
       return;
     }
     const {
-      env,
+      variables,
       state,
     } = event.data;
     const [call] = state.queue.calls;
 
     element('banner').hidden = call === undefined;
     if (call !== undefined) {
-      element('title').textContent = env.title;
+      element('title').textContent = variables.title;
       element('number').textContent = call.number;
       element('desk').textContent = state.desks[call.desk]?.title ?? '';
     }

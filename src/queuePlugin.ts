@@ -50,7 +50,7 @@ export const queuePlugin: Plugin<QueueConfig> = {
   ],
   configSchema,
   // Slices that are sent to the displays. The page of the banner reads them.
-  // The board doesn't need them, because it gets its data from `env`.
+  // The board doesn't need them, because it gets its data from `variables`.
   rendererSlices: [
     'queue',
     'desks',

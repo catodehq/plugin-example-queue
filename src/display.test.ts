@@ -51,7 +51,7 @@ describe(
       () => {
         expect(channel('queue:board')).toMatchObject({
           url: 'content/queue/board.html',
-          env: {
+          variables: {
             title: 'Now serving',
             current: null,
             previous: [],
@@ -71,7 +71,7 @@ describe(
           'queue:next',
           {},
         ));
-        expect(channel('queue:board')?.env).toMatchObject({
+        expect(channel('queue:board')?.variables).toMatchObject({
           current: { number: 2 },
           previous: [{ number: 1 }],
         });
@@ -100,7 +100,7 @@ describe(
           },
         ));
         await changeSettings({ title: 'Your turn' });
-        expect(channel('queue:board')?.env).toMatchObject({
+        expect(channel('queue:board')?.variables).toMatchObject({
           title: 'Your turn',
           current: {
             number: 1,

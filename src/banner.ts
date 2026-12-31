@@ -79,7 +79,7 @@ export function startBanner(
               // In percent of the display. The banner covers the bottom of it.
               y: 78,
               height: 22,
-              env: { title: settings.get().title },
+              variables: { title: settings.get().title },
               slices: [
                 'queue',
                 'desks',

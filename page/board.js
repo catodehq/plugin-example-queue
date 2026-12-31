@@ -26,13 +26,13 @@ function listItem({
 }
 
 // Catode calls this function when the page has loaded and whenever a value changes.
-window.onChannelUpdate = ({ env }) => {
+window.onChannelUpdate = ({ variables }) => {
   const {
     title,
     recentTitle,
     current,
     previous,
-  } = env;
+  } = variables;
 
   element('title').textContent = title;
   element('number').textContent = current?.number ?? '–';
