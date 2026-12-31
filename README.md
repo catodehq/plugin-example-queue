@@ -12,8 +12,6 @@ The documentation explains how to [create a plugin](https://catode.cloudflare343
 
 ## Try it
 
-The plugin uses new parts of the plugin API. It needs the next release of catode and doesn't work with 0.6.1.
-
 You need Node.js 22 or later. If a catode gateway is already running on this computer, stop it with `catode gateway stop`, because both use the same ports.
 
 ```sh
