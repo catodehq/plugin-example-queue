@@ -60,7 +60,7 @@ The comments in the code explain how the parts work together and why they are wr
 |---|---|---|
 | [`src/queuePlugin.ts`](src/queuePlugin.ts) | The plugin object, which puts the parts together | [Plugin structure](https://catode.cloudflare3438.workers.dev/plugin-development/plugin-structure/) |
 | [`src/queue.ts`](src/queue.ts) | State, commands, a timer, a query and a method | [State and commands](https://catode.cloudflare3438.workers.dev/plugin-development/state-and-commands/) |
-| [`src/types.ts`](src/types.ts) | Types of the commands, events and slices | [Type declarations](https://catode.cloudflare3438.workers.dev/plugin-development/state-and-commands/#type-declarations) |
+| [`src/types.ts`](src/types.ts) | Types of the commands, events and slices | [Type declarations](https://catode.cloudflare3438.workers.dev/plugin-development/queries-types-and-errors/#type-declarations) |
 | [`src/schemas.ts`](src/schemas.ts) | Configuration, settings and desks | [Configuration and settings](https://catode.cloudflare3438.workers.dev/plugin-development/configuration-and-settings/) |
 | [`src/board.ts`](src/board.ts), [`page/board.js`](page/board.js) | A channel, which is updated without reloading the page | [Provide channels](https://catode.cloudflare3438.workers.dev/plugin-development/provide-channels/) |
 | [`src/banner.ts`](src/banner.ts), [`page/banner.js`](page/banner.js) | A layer, which extends the renderer with an announcement | [Extend the renderer](https://catode.cloudflare3438.workers.dev/plugin-development/extend-the-renderer/) |
